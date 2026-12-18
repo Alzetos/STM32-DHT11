@@ -1,7 +1,5 @@
 {
-    "cortex-debug.armToolchainPath": "/usr/bin",
-    "cortex-debug.openocdPath": "/usr/bin/openocd",
-    "cortex-debug.variableUseNaturalFormat": false,
-    "python-envs.defaultEnvManager": "ms-python.python:conda",
-    "python-envs.defaultPackageManager": "ms-python.python:conda"
+  "cortex-debug.armToolchainPath": "/usr/bin",
+  "cortex-debug.openocdPath": "/usr/bin/openocd",
+  "cortex-debug.variableUseNaturalFormat": false
 }

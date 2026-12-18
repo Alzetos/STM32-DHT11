@@ -31,19 +31,19 @@ def package():
         (dest / 'App/Inc/board_role.h').write_text(role_header)
         for path in (dest / '.vscode').glob('*.json'):
             path.write_text(path.read_text().replace('DHT11Monitor', target))
-        # UART2 is configured by uart_link.c; IOC reserves its remapped PD5/PD6 pins.
+        # UART1 is configured by uart_link.c; IOC reserves its default PA9/PA10 pins.
         ioc = (ROOT / 'DHT11Monitor.ioc').read_text().replace('DHT11Monitor', target)
         removed_ips = {'TIM3'} | ({'ADC1'} if role == 'BOARD_ACTUATOR' else set())
         removed_pins = {'PA6'} | ({'PA4'} if role == 'BOARD_ACTUATOR' else set())
         lines = [line for line in ioc.splitlines()
                  if not any(line.startswith(ip+'.') for ip in removed_ips)
-                 and not any(line.startswith(pin+'.') for pin in removed_pins | {'PD5','PD6'})]
+                 and not any(line.startswith(pin+'.') for pin in removed_pins | {'PA9','PA10'})]
         ips = [line.split('=',1)[1] for line in lines
                if line.startswith('Mcu.IP') and line.split('=',1)[0][6:].isdigit()]
         ips = [ip for ip in ips if ip not in removed_ips]
         original_pins = [line.split('=',1)[1] for line in lines
                          if line.startswith('Mcu.Pin') and line.split('=',1)[0][7:].isdigit()]
-        all_pins = list(dict.fromkeys([pin for pin in original_pins if pin not in removed_pins] + ['PD5','PD6']))
+        all_pins = list(dict.fromkeys([pin for pin in original_pins if pin not in removed_pins] + ['PA9','PA10']))
         lines = [line for line in lines if not line.startswith(('Mcu.IP','Mcu.Pin'))]
         lines += [f'Mcu.IP{i}={ip}' for i,ip in enumerate(ips)] + [f'Mcu.IPNb={len(ips)}']
         lines += [f'Mcu.Pin{i}={pin}' for i,pin in enumerate(all_pins)] + [f'Mcu.PinsNb={len(all_pins)}']
@@ -53,7 +53,7 @@ def package():
                          if not any('-MX_'+ip+'_Init-' in p for ip in removed_ips)]
                 lines[i] = 'ProjectManager.functionlistsort=' + ','.join(
                     str(j)+'-'+part.split('-',1)[1] for j,part in enumerate(parts,1))
-        for pin,label,signal in [('PD5','UART2_TX','GPIO_Output'),('PD6','UART2_RX','GPIO_Input')]:
+        for pin,label,signal in [('PA9','UART1_TX','GPIO_Output'),('PA10','UART1_RX','GPIO_Input')]:
             lines += [f'{pin}.GPIOParameters=GPIO_Label', f'{pin}.GPIO_Label={label}',
                       f'{pin}.Locked=true',f'{pin}.Signal={signal}']
         (dest / (target + '.ioc')).write_text('\n'.join(lines)+'\n')
@@ -77,15 +77,15 @@ def package():
         (dest / '.gitignore').write_text('build/\n__pycache__/\n.vscode/.cortex-debug*\n')
         (dest / 'README.md').write_text(
             f'# {target}\n\n' +
-            ('Плата 1: DHT11 на PB8, UART2, TFT, потенциометр PA4, LED PB6. Двигатель подключается ко второй плате.\n'
+            ('Плата 1: DHT11 на PB8, UART1, TFT, потенциометр PA4, LED PB6. Двигатель подключается ко второй плате.\n'
              if role == 'BOARD_SENSOR' else
-             'Плата 2: UART2, 28BYJ-48 через ULN2003, IN1–IN4 на PC6–PC9, TFT. DHT11 и потенциометр не нужны.\n') +
+             'Плата 2: UART1, 28BYJ-48 через ULN2003, IN1–IN4 на PC6–PC9, TFT. DHT11 и потенциометр не нужны.\n') +
             '\nОткройте именно эту папку в VS Code. Ctrl+Shift+B собирает проект; F5 запускает отладку через ST-LINK. После остановки на main нажмите Continue.\n\n' +
             f'Сборка: `python3 tools/project.py build`. Прошивка: `python3 tools/project.py flash-stlink`. Файл: `build/{target}.elf`.\n\n' +
             'При прошивке подключайте к компьютеру только ST-LINK нужной платы. Одинаковые программаторы автоматически не различаются.\n\n' +
-            'Инструкция по соединению, протоколу и проверке: UART_GREENHOUSE_RU.md. UART2 настраивается в App/Src/uart_link.c; IOC сохраняет рабочие клоки и резервирует выводы.\n')
+            'Инструкция по соединению, протоколу и проверке: UART_GREENHOUSE_RU.md. UART1 настраивается в App/Src/uart_link.c; IOC сохраняет рабочие клоки и резервирует выводы.\n')
         shutil.copy2(ROOT / 'UART_GREENHOUSE_RU.md', dest / 'UART_GREENHOUSE_RU.md')
-        (dest / 'SPI_GREENHOUSE_RU.md').write_text('Связь перенесена на UART2. Актуальная инструкция: UART_GREENHOUSE_RU.md.\n')
+        (dest / 'SPI_GREENHOUSE_RU.md').write_text('Связь перенесена на UART1. Актуальная инструкция: UART_GREENHOUSE_RU.md.\n')
         print(f'{folder}: {role} -> build/{target}.elf')
 
 if __name__ == '__main__':

@@ -28,8 +28,8 @@ static void show_uart_hardware(uint32_t now, const UartLinkDiagnostics *d) {
   unsigned page = (now / 4000U) % 3U;
   char line[40];
   if (page == 1U) {
-    snprintf(line, sizeof line, "IN6:%u T:%lu B:%lu",
-      (unsigned)((GPIOD->IDR >> 6) & 1U),
+    snprintf(line, sizeof line, "IN10:%u T:%lu B:%lu",
+      (unsigned)((GPIOA->IDR >> 10) & 1U),
       (unsigned long)(d->tx_frames % 100000U),
       (unsigned long)(d->rx_bytes % 100000U));
     Display_Line(4, line);
@@ -39,16 +39,16 @@ static void show_uart_hardware(uint32_t now, const UartLinkDiagnostics *d) {
     snprintf(line, sizeof line, "MAPR:%08lX", (unsigned long)AFIO->MAPR);
     Display_Line(9, line);
   } else if (page == 2U) {
-    snprintf(line, sizeof line, "CRLD:%08lX", (unsigned long)GPIOD->CRL);
+    snprintf(line, sizeof line, "CRHA:%08lX", (unsigned long)GPIOA->CRH);
     Display_Line(4, line);
-    snprintf(line, sizeof line, "CLK:%08lX", (unsigned long)RCC->APB1ENR);
+    snprintf(line, sizeof line, "CLK:%08lX", (unsigned long)RCC->APB2ENR);
     Display_Line(5, line);
     snprintf(line, sizeof line, "MCU:%03lX", (unsigned long)(DBGMCU->IDCODE & 0xFFFU));
     Display_Line(6, line);
-    snprintf(line, sizeof line, "BRR:%04X CR1:%04X", (unsigned)USART2->BRR, (unsigned)USART2->CR1);
+    snprintf(line, sizeof line, "BRR:%04X CR1:%04X", (unsigned)USART1->BRR, (unsigned)USART1->CR1);
     Display_Line(8, line);
-    snprintf(line, sizeof line, "SR:%04X IE:%u PM:%u", (unsigned)USART2->SR,
-      (unsigned)((NVIC->ISER[(unsigned)USART2_IRQn / 32U] >> ((unsigned)USART2_IRQn % 32U)) & 1U),
+    snprintf(line, sizeof line, "SR:%04X IE:%u PM:%u", (unsigned)USART1->SR,
+      (unsigned)((NVIC->ISER[(unsigned)USART1_IRQn / 32U] >> ((unsigned)USART1_IRQn % 32U)) & 1U),
       (unsigned)__get_PRIMASK());
     Display_Line(9, line);
   }
@@ -89,7 +89,7 @@ void GreenhouseApp_Init(void) {
   UartLink_Init();
   GreenhouseClient_Init(&client, (uint16_t)(HAL_GetTick() ^ 0xA17FU));
   Display_Init();
-  Display_Line(0, "BOARD1 SENSOR UART2 V3R");
+  Display_Line(0, "BOARD1 SENSOR UART1 V4");
   Display_Line(1, "REMOTE: WAIT UART");
   Display_Line(9, "DHT11: WARM-UP");
   /* During warm-up the receiver can already answer, without polling DHT11 early. */
@@ -169,7 +169,7 @@ void GreenhouseApp_Init(void) {
   GreenhouseServer_Init(&server);
   GreenhouseMotor_Init();
   Display_Init();
-  Display_Line(0, "BOARD2 STEP UART2 V3R");
+  Display_Line(0, "BOARD2 STEP UART1 V4");
   Display_Line(1, "STEPPER: CLOSED ZERO");
   last_screen = HAL_GetTick() - 250U;
   UartLink_Init();

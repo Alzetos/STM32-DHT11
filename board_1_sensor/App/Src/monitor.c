@@ -41,7 +41,7 @@ void Monitor_Init(void) {
   ServoControl_Init();
   Display_Init();
   Display_Line(0, "STEP: WAIT ADC"); Display_Line(9, "Sensor warm-up");
-  Display_Line(1, "SERVO: CLOSED");
+  Display_Line(1, "SERVO: CLOSED"); 
   HAL_Delay(2200);
   last_dht = HAL_GetTick() - DHT_INTERVAL_MS;
   last_screen = HAL_GetTick() - 250U;

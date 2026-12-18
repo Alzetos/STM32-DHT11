@@ -15,31 +15,31 @@ static UartFramer framer;
 static UartLinkDiagnostics diagnostics;
 
 void UartLink_Init(void) {
-  __HAL_RCC_GPIOD_CLK_ENABLE(); __HAL_RCC_AFIO_CLK_ENABLE();
-  __HAL_RCC_USART2_CLK_ENABLE();
-  /* USART2 remapped pins: TX PD5, RX PD6; preserve SWD explicitly. */
-  MODIFY_REG(AFIO->MAPR, AFIO_MAPR_SWJ_CFG | AFIO_MAPR_USART2_REMAP,
-             AFIO_MAPR_SWJ_CFG_JTAGDISABLE | AFIO_MAPR_USART2_REMAP);
-  __HAL_RCC_USART2_FORCE_RESET(); __HAL_RCC_USART2_RELEASE_RESET();
+  __HAL_RCC_GPIOA_CLK_ENABLE(); __HAL_RCC_AFIO_CLK_ENABLE();
+  __HAL_RCC_USART1_CLK_ENABLE();
+  /* USART1 default pins: TX PA9, RX PA10; preserve SWD explicitly. */
+  MODIFY_REG(AFIO->MAPR, AFIO_MAPR_SWJ_CFG | AFIO_MAPR_USART1_REMAP,
+             AFIO_MAPR_SWJ_CFG_JTAGDISABLE);
+  __HAL_RCC_USART1_FORCE_RESET(); __HAL_RCC_USART1_RELEASE_RESET();
   GPIO_InitTypeDef pin = {0};
-  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_5, GPIO_PIN_SET);
-  pin.Pin = GPIO_PIN_5; pin.Mode = GPIO_MODE_AF_PP;
-  pin.Speed = GPIO_SPEED_FREQ_HIGH; HAL_GPIO_Init(GPIOD, &pin);
-  pin.Pin = GPIO_PIN_6; pin.Mode = GPIO_MODE_INPUT; pin.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(GPIOD, &pin);
+  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_SET);
+  pin.Pin = GPIO_PIN_9; pin.Mode = GPIO_MODE_AF_PP;
+  pin.Speed = GPIO_SPEED_FREQ_HIGH; HAL_GPIO_Init(GPIOA, &pin);
+  pin.Pin = GPIO_PIN_10; pin.Mode = GPIO_MODE_INPUT; pin.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOA, &pin);
   head = tail = 0; hardware_errors = fault_epoch = received_bytes = seen_epoch = 0;
   memset(&diagnostics, 0, sizeof diagnostics); UartFramer_Init(&framer);
-  USART2->BRR = (HAL_RCC_GetPCLK1Freq() + 4800U) / 9600U;
-  USART2->CR2 = 0; USART2->CR3 = 0;
-  USART2->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
-  HAL_NVIC_SetPriority(USART2_IRQn, 5, 0); HAL_NVIC_EnableIRQ(USART2_IRQn);
+  USART1->BRR = (HAL_RCC_GetPCLK2Freq() + 4800U) / 9600U;
+  USART1->CR2 = 0; USART1->CR3 = 0;
+  USART1->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
+  HAL_NVIC_SetPriority(USART1_IRQn, 5, 0); HAL_NVIC_EnableIRQ(USART1_IRQn);
 }
 void UartLink_IRQHandler(void) {
   ++diagnostics.irq_calls;
-  uint32_t status = USART2->SR;
+  uint32_t status = USART1->SR;
   if (!(status & (USART_SR_RXNE | UART_ERRORS))) return;
   /* Reading SR followed by DR clears RXNE and PE/FE/NE/ORE on STM32F1. */
-  uint8_t byte = (uint8_t)USART2->DR;
+  uint8_t byte = (uint8_t)USART1->DR;
   diagnostics.last_byte = byte;
   diagnostics.last_uart_flags = (uint16_t)status;
   if (status & UART_ERRORS) { ++hardware_errors; ++fault_epoch; return; }
@@ -65,7 +65,7 @@ int UartLink_Receive(uint8_t *packet) {
   }
 }
 static int wait_tx(uint32_t flag, uint32_t start) {
-  while (!(USART2->SR & flag)) {
+  while (!(USART1->SR & flag)) {
     if ((uint32_t)(HAL_GetTick() - start) >= 50U) {
       ++hardware_errors; return 0;
     }
@@ -76,7 +76,7 @@ int UartLink_Send(const uint8_t *packet) {
   uint32_t start = HAL_GetTick();
   for (unsigned i = 0; i < LINK_PACKET_SIZE; ++i) {
     if (!wait_tx(USART_SR_TXE, start)) return 0;
-    USART2->DR = packet[i];
+    USART1->DR = packet[i];
   }
   if (!wait_tx(USART_SR_TC, start)) return 0;
   ++diagnostics.tx_frames; return 1;

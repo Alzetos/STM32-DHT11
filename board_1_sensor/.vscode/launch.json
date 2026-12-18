@@ -9,7 +9,7 @@
       "executable": "${workspaceFolder}/build/GreenhouseSensor.elf",
       "servertype": "openocd",
       "serverpath": "/usr/bin/openocd",
-      "armToolchainPath": "/opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.linux64_1.0.100.202602081740/tools/bin",
+      "armToolchainPath": "/usr/bin",
       "device": "STM32F107VC",
       "configFiles": [
         "${workspaceFolder}/openocd.cfg"
@@ -18,7 +18,8 @@
         "/usr/share/openocd/scripts"
       ],
       "runToEntryPoint": "main",
-      "preLaunchTask": "Build STM32"
+      "preLaunchTask": "Build STM32",
+      "gdbPath": "/usr/bin/gdb-multiarch"
     },
     {
       "name": "Debug STM32",
@@ -28,7 +29,7 @@
       "executable": "${workspaceFolder}/build/debug/GreenhouseSensor.elf",
       "servertype": "openocd",
       "serverpath": "/usr/bin/openocd",
-      "armToolchainPath": "/opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.linux64_1.0.100.202602081740/tools/bin",
+      "armToolchainPath": "/usr/bin",
       "device": "STM32F107VC",
       "configFiles": [
         "${workspaceFolder}/openocd.cfg"
@@ -37,7 +38,8 @@
         "/usr/share/openocd/scripts"
       ],
       "runToEntryPoint": "main",
-      "preLaunchTask": "Build STM"
+      "preLaunchTask": "Build STM",
+      "gdbPath": "/usr/bin/gdb-multiarch"
     },
     {
       "name": "Attach STM32",
@@ -47,7 +49,7 @@
       "executable": "${workspaceFolder}/build/debug/GreenhouseSensor.elf",
       "servertype": "openocd",
       "serverpath": "/usr/bin/openocd",
-      "armToolchainPath": "/opt/st/stm32cubeide_2.2.0/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.14.3.rel1.linux64_1.0.100.202602081740/tools/bin",
+      "armToolchainPath": "/usr/bin",
       "device": "STM32F107VC",
       "configFiles": [
         "${workspaceFolder}/openocd.cfg"
@@ -55,7 +57,8 @@
       "searchDir": [
         "/usr/share/openocd/scripts"
       ],
-      "preLaunchTask": "Build STM"
+      "preLaunchTask": "Build STM",
+      "gdbPath": "/usr/bin/gdb-multiarch"
     }
   ]
 }

@@ -27,10 +27,12 @@ def integrate():
                             '/* USER CODE BEGIN SysTick_IRQn 1 */\n  StepperControl_Tick1ms();', 1)
     text = text.replace('#include "spi_link.h"', '')
     text = re.sub(r'#if BOARD_ROLE == BOARD_ACTUATOR\r?\nvoid EXTI4_IRQHandler\(void\)\s*\{\s*SpiLink_NssRisingIRQ\(\);\s*\}\s*#endif', '', text)
+    text = text.replace('void USART2_IRQHandler(void) { UartLink_IRQHandler(); }',
+                        'void USART1_IRQHandler(void) { UartLink_IRQHandler(); }')
     if 'UartLink_IRQHandler();' not in text:
         text = text.replace('/* USER CODE BEGIN 1 */', '''/* USER CODE BEGIN 1 */
 #if BOARD_ROLE != BOARD_STANDALONE
-void USART2_IRQHandler(void) { UartLink_IRQHandler(); }
+void USART1_IRQHandler(void) { UartLink_IRQHandler(); }
 #endif''', 1)
     begin = text.index('/* USER CODE BEGIN 1 */')
     end = text.index('/* USER CODE END 1 */', begin)

@@ -205,7 +205,7 @@ void SysTick_Handler(void)
 
 /* USER CODE BEGIN 1 */
 #if BOARD_ROLE != BOARD_STANDALONE
-void USART2_IRQHandler(void) { UartLink_IRQHandler(); }
+void USART1_IRQHandler(void) { UartLink_IRQHandler(); }
 #endif
 
 
