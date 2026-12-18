@@ -2,7 +2,8 @@
 #define UART_LINK_H
 #include "link_protocol.h"
 typedef struct {
-  uint32_t tx_frames, rx_frames, rx_bytes, errors;
+  uint32_t tx_frames, rx_frames, rx_bytes, errors, irq_calls;
+  uint8_t last_byte;
   uint16_t last_size, last_uart_flags;
   uint8_t last_rx[LINK_PACKET_SIZE];
 } UartLinkDiagnostics;

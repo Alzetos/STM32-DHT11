@@ -32,6 +32,9 @@ def integrate():
 #if BOARD_ROLE != BOARD_STANDALONE
 void USART2_IRQHandler(void) { UartLink_IRQHandler(); }
 #endif''', 1)
+    begin = text.index('/* USER CODE BEGIN 1 */')
+    end = text.index('/* USER CODE END 1 */', begin)
+    text = text[:begin] + text[begin:end].replace('\r\n', '\n') + text[end:]
     with path.open('w', newline='') as stream:
         stream.write(text)
     for filename in ['Makefile', 'STM32Make.make']:

@@ -7,11 +7,12 @@ typedef struct { uint32_t odr; } GPIO_TypeDef;
 typedef struct { uint32_t Pin,Mode,Pull,Speed; } GPIO_InitTypeDef;
 extern USART_TypeDef test_uart;
 extern AFIO_TypeDef test_afio;
-extern GPIO_TypeDef test_a;
+extern GPIO_TypeDef test_a, test_d;
 extern uint32_t test_primask, test_clocks, test_mode[16], test_pull[16], test_nvic;
 #define USART2 (&test_uart)
 #define AFIO (&test_afio)
 #define GPIOA (&test_a)
+#define GPIOD (&test_d)
 #define AFIO_MAPR_SWJ_CFG (7U<<24)
 #define AFIO_MAPR_SWJ_CFG_JTAGDISABLE (2U<<24)
 #define AFIO_MAPR_USART2_REMAP (1U<<3)
@@ -27,15 +28,16 @@ extern uint32_t test_primask, test_clocks, test_mode[16], test_pull[16], test_nv
 #define USART_CR1_TE (1U<<3)
 #define USART_CR1_RXNEIE (1U<<5)
 #define USART_CR1_UE (1U<<13)
-#define GPIO_PIN_2 (1U<<2)
-#define GPIO_PIN_3 (1U<<3)
+#define GPIO_PIN_5 (1U<<5)
+#define GPIO_PIN_6 (1U<<6)
 #define GPIO_MODE_INPUT 1U
 #define GPIO_MODE_AF_PP 2U
 #define GPIO_PULLUP 1U
 #define GPIO_SPEED_FREQ_HIGH 3U
 #define GPIO_PIN_SET 1U
 #define USART2_IRQn 38U
-#define __HAL_RCC_GPIOA_CLK_ENABLE() (test_clocks|=1)
+#define __HAL_RCC_GPIOA_CLK_ENABLE() (test_clocks|=8)
+#define __HAL_RCC_GPIOD_CLK_ENABLE() (test_clocks|=1)
 #define __HAL_RCC_AFIO_CLK_ENABLE() (test_clocks|=2)
 #define __HAL_RCC_USART2_CLK_ENABLE() (test_clocks|=4)
 #define __HAL_RCC_USART2_FORCE_RESET() TestResetUart()

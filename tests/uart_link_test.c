@@ -8,7 +8,7 @@
 #include <string.h>
 USART_TypeDef test_uart;
 AFIO_TypeDef test_afio;
-GPIO_TypeDef test_a;
+GPIO_TypeDef test_a,test_d;
 uint32_t test_primask,test_clocks,test_mode[16],test_pull[16],test_nvic;
 static uint32_t tick;
 static const uint8_t *scheduled;
@@ -18,13 +18,13 @@ void TestResetUart(void) {
   memset(&test_uart,0,sizeof test_uart); test_uart.SR=USART_SR_TXE|USART_SR_TC;
 }
 void HAL_GPIO_Init(GPIO_TypeDef *p,GPIO_InitTypeDef *pin) {
-  assert(p==GPIOA);
+  assert(p==GPIOD);
   for (unsigned i=0;i<16;++i) if (pin->Pin&(1U<<i)) {
     test_mode[i]=pin->Mode; test_pull[i]=pin->Pull;
   }
 }
 void HAL_GPIO_WritePin(GPIO_TypeDef *p,uint32_t pin,uint32_t state) {
-  assert(p==GPIOA && state==GPIO_PIN_SET);p->odr|=pin;
+  assert(p==GPIOD && state==GPIO_PIN_SET);p->odr|=pin;
 }
 void HAL_NVIC_SetPriority(uint32_t irq,uint32_t priority,uint32_t sub) {
   assert(irq==USART2_IRQn && priority==5 && sub==0);
@@ -94,15 +94,16 @@ int main(void) {
   LinkMessage m={0};uint8_t packet[14],out[14];UartLinkDiagnostics d;
   m.type=LINK_TYPE_HELLO;m.sequence=42;LinkProtocol_Encode(packet,&m);
   framer_tests(packet);endpoints();
-  test_afio.MAPR=0x0000123CU;UartLink_Init();
+  test_afio.MAPR=0x00001234U;UartLink_Init();
   assert(test_clocks==7 && test_nvic==USART2_IRQn);
-  assert(!(test_afio.MAPR&AFIO_MAPR_USART2_REMAP));
+  assert(test_afio.MAPR&AFIO_MAPR_USART2_REMAP);
+  assert((test_afio.MAPR & 0xFFFFU)==0x123CU);
   assert((test_afio.MAPR&AFIO_MAPR_SWJ_CFG)==AFIO_MAPR_SWJ_CFG_JTAGDISABLE);
-  assert(test_mode[2]==GPIO_MODE_AF_PP && test_mode[3]==GPIO_MODE_INPUT && test_pull[3]==GPIO_PULLUP);
+  assert(test_mode[5]==GPIO_MODE_AF_PP && test_mode[6]==GPIO_MODE_INPUT && test_pull[6]==GPIO_PULLUP);
   assert(test_uart.BRR==3750 && test_uart.CR2==0 && test_uart.CR3==0);
   assert(test_uart.CR1==(USART_CR1_UE|USART_CR1_TE|USART_CR1_RE|USART_CR1_RXNEIE));
   inject(packet,14);assert(UartLink_Receive(out) && !memcmp(out,packet,14));
-  UartLink_GetDiagnostics(&d);assert(d.rx_frames==1 && d.rx_bytes==14);
+  UartLink_GetDiagnostics(&d);assert(d.rx_frames==1 && d.rx_bytes==14 && d.irq_calls==14 && d.last_byte==packet[13]);
   assert(UartLink_Send(packet));assert(test_uart.DR==packet[13]);
   test_uart.SR=0;assert(!UartLink_Send(packet));test_uart.SR=USART_SR_TXE|USART_SR_TC;
   test_uart.SR|=USART_SR_ORE;UartLink_IRQHandler();test_uart.SR=USART_SR_TXE|USART_SR_TC;
@@ -114,5 +115,5 @@ int main(void) {
   /* An injected complete reply before send completion is still queued and
    * consumed after send; real RX IRQ works throughout the TX wait. */
   scheduled=packet;assert(UartLink_Exchange(packet,out));assert(!memcmp(out,packet,14));
-  puts("PASS UART2: PA2/PA3, 9600 8N1, IRQ/ring, errors, timeout, framing/CRC/resync and both endpoints");
+  puts("PASS UART2: PD5/PD6, 9600 8N1, IRQ/ring, errors, timeout, framing/CRC/resync and both endpoints");
 }

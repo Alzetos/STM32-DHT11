@@ -31,19 +31,19 @@ def package():
         (dest / 'App/Inc/board_role.h').write_text(role_header)
         for path in (dest / '.vscode').glob('*.json'):
             path.write_text(path.read_text().replace('DHT11Monitor', target))
-        # UART2 is configured by uart_link.c; IOC reserves its default pins.
+        # UART2 is configured by uart_link.c; IOC reserves its remapped PD5/PD6 pins.
         ioc = (ROOT / 'DHT11Monitor.ioc').read_text().replace('DHT11Monitor', target)
         removed_ips = {'TIM3'} | ({'ADC1'} if role == 'BOARD_ACTUATOR' else set())
         removed_pins = {'PA6'} | ({'PA4'} if role == 'BOARD_ACTUATOR' else set())
         lines = [line for line in ioc.splitlines()
                  if not any(line.startswith(ip+'.') for ip in removed_ips)
-                 and not any(line.startswith(pin+'.') for pin in removed_pins | {'PA2','PA3'})]
+                 and not any(line.startswith(pin+'.') for pin in removed_pins | {'PD5','PD6'})]
         ips = [line.split('=',1)[1] for line in lines
                if line.startswith('Mcu.IP') and line.split('=',1)[0][6:].isdigit()]
         ips = [ip for ip in ips if ip not in removed_ips]
         original_pins = [line.split('=',1)[1] for line in lines
                          if line.startswith('Mcu.Pin') and line.split('=',1)[0][7:].isdigit()]
-        all_pins = list(dict.fromkeys([pin for pin in original_pins if pin not in removed_pins] + ['PA2','PA3']))
+        all_pins = list(dict.fromkeys([pin for pin in original_pins if pin not in removed_pins] + ['PD5','PD6']))
         lines = [line for line in lines if not line.startswith(('Mcu.IP','Mcu.Pin'))]
         lines += [f'Mcu.IP{i}={ip}' for i,ip in enumerate(ips)] + [f'Mcu.IPNb={len(ips)}']
         lines += [f'Mcu.Pin{i}={pin}' for i,pin in enumerate(all_pins)] + [f'Mcu.PinsNb={len(all_pins)}']
@@ -53,7 +53,7 @@ def package():
                          if not any('-MX_'+ip+'_Init-' in p for ip in removed_ips)]
                 lines[i] = 'ProjectManager.functionlistsort=' + ','.join(
                     str(j)+'-'+part.split('-',1)[1] for j,part in enumerate(parts,1))
-        for pin,label,signal in [('PA2','UART2_TX','GPIO_Output'),('PA3','UART2_RX','GPIO_Input')]:
+        for pin,label,signal in [('PD5','UART2_TX','GPIO_Output'),('PD6','UART2_RX','GPIO_Input')]:
             lines += [f'{pin}.GPIOParameters=GPIO_Label', f'{pin}.GPIO_Label={label}',
                       f'{pin}.Locked=true',f'{pin}.Signal={signal}']
         (dest / (target + '.ioc')).write_text('\n'.join(lines)+'\n')
